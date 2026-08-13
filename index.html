@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>هم‌آوا | گوش دادن همزمان به موسیقی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div class="bg-animation">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+    <div class="circle c3"></div>
+  </div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🎵</span>
+        <h1>هم‌آوا</h1>
+      </div>
+      <p class="tagline">با هم، همزمان، از راه دور گوش بدیم</p>
+    </header>
+
+    <!-- Connection Panel -->
+    <section id="connection-panel" class="panel">
+      <div class="panel-inner">
+        <h2>شروع گوش دادن مشترک</h2>
+        <p class="hint">یکی از دو نفر اتاق بسازد و لینک را برای نفر دوم بفرستد</p>
+
+        <div class="actions">
+          <button id="btn-create" class="btn btn-primary">
+            <span class="btn-icon">✨</span>
+            ساخت اتاق جدید
+          </button>
+          <div class="or">یا</div>
+          <div class="join-box">
+            <button id="btn-join" class="btn btn-secondary">ورود به اتاق</button>
+            <input type="text" id="room-input" placeholder="کد اتاق را وارد کنید" maxlength="20" autocomplete="off">
+          </div>
+        </div>
+
+        <div id="room-info" class="room-info hidden">
+          <div class="room-code-box">
+            <span class="label">کد اتاق شما:</span>
+            <span id="room-code" class="code"></span>
+            <button id="btn-copy" class="btn-copy" title="کپی کد">📋</button>
+          </div>
+          <p class="share-hint">این کد یا لینک زیر را برای دوستت بفرست</p>
+          <div class="link-box">
+            <input type="text" id="share-link" readonly>
+            <button id="btn-copy-link" class="btn-copy">کپی لینک</button>
+          </div>
+          <div id="status" class="status waiting">در انتظار اتصال دوست...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Player Panel (hidden until connected) -->
+    <section id="player-panel" class="panel player-panel hidden">
+      <div class="panel-inner">
+        <div class="connection-status">
+          <span id="conn-status" class="badge">متصل</span>
+          <span id="role-badge" class="badge role"></span>
+        </div>
+
+        <!-- Visualizer -->
+        <div class="visualizer">
+          <div class="bar" style="--i:1"></div>
+          <div class="bar" style="--i:2"></div>
+          <div class="bar" style="--i:3"></div>
+          <div class="bar" style="--i:4"></div>
+          <div class="bar" style="--i:5"></div>
+          <div class="bar" style="--i:6"></div>
+          <div class="bar" style="--i:7"></div>
+          <div class="bar" style="--i:8"></div>
+          <div class="bar" style="--i:9"></div>
+          <div class="bar" style="--i:10"></div>
+          <div class="bar" style="--i:11"></div>
+          <div class="bar" style="--i:12"></div>
+        </div>
+
+        <!-- Track Info -->
+        <div class="track-info">
+          <div class="cover">
+            <div class="cover-inner">🎶</div>
+          </div>
+          <div class="track-text">
+            <h3 id="track-title">آهنگ انتخاب نشده</h3>
+            <p id="track-status">لینک آهنگ را وارد کنید</p>
+          </div>
+        </div>
+
+        <!-- URL Input (mainly for host) -->
+        <div id="url-section" class="url-section">
+          <input type="url" id="audio-url" placeholder="لینک مستقیم فایل صوتی (mp3, ogg, wav...)">
+          <button id="btn-load" class="btn btn-small">بارگذاری</button>
+        </div>
+        <p class="url-hint">نکته: لینک باید مستقیم به فایل صوتی باشد و CORS نداشته باشد. می‌توانید از سایت‌هایی مثل archive.org یا فایل شخصی استفاده کنید.</p>
+
+        <!-- Progress -->
+        <div class="progress-container">
+          <span id="current-time">۰:۰۰</span>
+          <input type="range" id="progress" min="0" max="100" value="0" step="0.1">
+          <span id="duration">۰:۰۰</span>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+          <button id="btn-play" class="ctrl-btn play" title="پخش / توقف">
+            <span class="icon-play">▶</span>
+            <span class="icon-pause hidden">⏸</span>
+          </button>
+          <button id="btn-sync" class="ctrl-btn" title="همگام‌سازی مجدد">🔄</button>
+        </div>
+
+        <div class="volume-box">
+          <span>🔊</span>
+          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
+        </div>
+
+        <audio id="audio" preload="auto" crossorigin="anonymous"></audio>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>ساخته شده با ❤️ برای لحظات مشترک • هم‌آوا</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
